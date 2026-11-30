@@ -4,6 +4,7 @@
 // Runs in the browser so it can use the user's own date and timezone,
 // and loads plans from GET /api/plans.
 
+import Link from 'next/link'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { addDays, defaultWeekStart, toISODate } from '@/lib/dates'
 import type { Plan } from '@/lib/types'
@@ -137,6 +138,15 @@ export default function WeekCalendar() {
                     </li>
                   ))}
                 </ul>
+              )}
+
+              {!isPast && (
+                <Link
+                  href={`/plan?date=${iso}`}
+                  className="mt-3 block rounded-lg border border-dashed border-stone-300 py-1.5 text-center text-xs font-medium text-stone-600 hover:border-stone-900 hover:text-stone-900"
+                >
+                  + Plan outfit
+                </Link>
               )}
             </li>
           )
