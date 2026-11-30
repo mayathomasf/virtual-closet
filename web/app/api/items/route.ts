@@ -2,7 +2,10 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { addImageUrls, BUCKET } from '@/lib/storage'
 import { ITEM_COLUMNS, parseItemDetails } from '@/lib/items'
+import { UUID } from '@/lib/plans'
 import { CATEGORIES, isCategory } from '@/lib/types'
+
+const MAX_DELETE = 200 // items deleted in one request
 
 const MAX_BYTES = 5 * 1024 * 1024 // matches the bucket's limit in schema.sql
 const EXTENSIONS: Record<string, string> = {
@@ -104,4 +107,46 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({ item }, { status: 201 })
+}
+
+// DELETE /api/items  (JSON: { ids: [<item id>, ...] })
+// Deletes several items and their photos at once (the closet's Select mode).
+// Like DELETE /api/items/<id>, a trigger also takes them out of every outfit.
+export async function DELETE(request: NextRequest) {
+  const supabase = await createClient()
+  const { data: auth } = await supabase.auth.getClaims()
+  if (!auth?.claims) {
+    return NextResponse.json({ error: 'Not logged in' }, { status: 401 })
+  }
+
+  const body: unknown = await request.json().catch(() => null)
+  const ids = (body as { ids?: unknown } | null)?.ids
+  if (
+    !Array.isArray(ids) ||
+    ids.length === 0 ||
+    ids.length > MAX_DELETE ||
+    !ids.every((id) => typeof id === 'string' && UUID.test(id))
+  ) {
+    return NextResponse.json(
+      { error: `Send { ids: [...] } with 1 to ${MAX_DELETE} item ids` },
+      { status: 400 }
+    )
+  }
+
+  // Rows first, then photos (same order and reasons as the single delete).
+  const { data, error } = await supabase
+    .from('items')
+    .delete()
+    .in('id', ids)
+    .eq('user_id', auth.claims.sub)
+    .select('id, image_path')
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  const paths = (data ?? []).map((row) => row.image_path)
+  if (paths.length > 0) {
+    const { error: storageError } = await supabase.storage.from(BUCKET).remove(paths)
+    if (storageError) console.error("Couldn't delete some photos:", storageError.message)
+  }
+
+  return NextResponse.json({ deleted: (data ?? []).map((row) => row.id) })
 }

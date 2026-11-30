@@ -6,6 +6,7 @@
 import Link from 'next/link'
 import { useActionState } from 'react'
 import { logIn, signUp, type AuthState } from '@/app/login/actions'
+import Ornament from '@/components/Ornament'
 import { ui } from '@/lib/ui'
 
 export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
@@ -17,10 +18,21 @@ export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
   )
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-100 px-4 text-stone-900">
-      <div className={`w-full max-w-sm p-8 ${ui.card}`}>
-        <h1 className="text-center text-2xl font-semibold">Virtual Closet</h1>
-        <p className="mt-1 text-center text-stone-500">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-16 text-cocoa">
+      {/* The dressing-room stage: a wood pelmet with a valance, and curtains
+          tied back on both sides. Just decoration. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="wood absolute inset-x-0 top-0 z-10 h-4 border-b-2 border-gold/70" />
+        <div className="valance absolute inset-x-0 top-4 z-10" />
+        <div className="curtain absolute bottom-0 left-0 top-4 w-[16vw] max-w-56 [clip-path:polygon(0_0,100%_0,100%_8%,35%_55%,60%_100%,0_100%)]" />
+        <div className="curtain absolute bottom-0 right-0 top-4 w-[16vw] max-w-56 [clip-path:polygon(0_0,100%_0,100%_100%,40%_100%,65%_55%,0_8%)]" />
+      </div>
+
+      <div className={`relative w-full max-w-sm p-8 ${ui.card}`}>
+        <p className="text-center text-2xl" aria-hidden>🎀</p>
+        <h1 className={`mt-1 text-center text-6xl leading-tight text-rosewood ${ui.logo}`}>Armoire</h1>
+        <Ornament className="mt-1" />
+        <p className={`mt-3 text-center ${ui.pageTitle} text-base text-mocha`}>
           {isLogin ? 'Log in' : 'Create an account'}
         </p>
 

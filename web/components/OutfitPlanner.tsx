@@ -308,11 +308,11 @@ export default function OutfitPlanner({
         <div
           ref={canvasRef}
           onPointerDown={() => setSelectedId(null)}
-          className="relative w-full overflow-hidden rounded-2xl border border-stone-200 bg-white"
+          className="relative w-full overflow-hidden rounded-2xl border border-petal/70 bg-lace"
           style={{ aspectRatio: COLLAGE_ASPECT }}
         >
           {pickedIds.length === 0 && (
-            <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-stone-400">
+            <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-latte">
               Tap clothes below to add them here
             </p>
           )}
@@ -328,7 +328,7 @@ export default function OutfitPlanner({
                 onPointerUp={endDrag}
                 onPointerCancel={endDrag}
                 className={`absolute cursor-grab touch-none select-none active:cursor-grabbing ${
-                  id === selectedId ? 'rounded-md outline-2 outline-offset-2 outline-stone-900 outline-dashed' : ''
+                  id === selectedId ? 'rounded-md outline-2 outline-offset-2 outline-rosewood outline-dashed' : ''
                 }`}
                 style={{
                   left: `${spot.x * 100}%`,
@@ -351,7 +351,7 @@ export default function OutfitPlanner({
                   <span
                     onPointerDown={(e) => startResize(e, id)}
                     aria-hidden
-                    className="absolute -bottom-2 -right-2 flex size-7 cursor-nwse-resize touch-none items-center justify-center rounded-full border-2 border-white bg-stone-900 text-xs text-white shadow"
+                    className="absolute -bottom-2 -right-2 flex size-7 cursor-nwse-resize touch-none items-center justify-center rounded-full border-2 border-white bg-rosewood text-xs text-white shadow"
                   >
                     ⤡
                   </span>
@@ -362,7 +362,7 @@ export default function OutfitPlanner({
         </div>
 
         {/* Controls for the selected piece */}
-        <div className="min-h-20 rounded-xl bg-white p-3">
+        <div className="min-h-20 rounded-xl bg-lace p-3">
           {selected && selectedId ? (
             <div className="space-y-2">
               <div className="flex flex-wrap gap-2">
@@ -390,10 +390,10 @@ export default function OutfitPlanner({
                   Remove
                 </button>
               </div>
-              <p className="text-xs text-stone-500">Drag the ⤡ corner to resize.</p>
+              <p className="text-xs text-mocha">Drag the ⤡ corner to resize.</p>
             </div>
           ) : pickedIds.length > 0 ? (
-            <p className="text-sm text-stone-500">
+            <p className="text-sm text-mocha">
               Drag pieces to move them. Tap one to resize it or change its layer.
             </p>
           ) : null}
@@ -412,15 +412,15 @@ export default function OutfitPlanner({
         />
 
         <div className={`space-y-4 ${loadStatus === 'loading' ? 'animate-pulse opacity-60' : ''}`}>
-          {loadStatus === 'loading' && <div className="h-28 rounded-xl bg-stone-200" />}
+          {loadStatus === 'loading' && <div className="h-28 rounded-xl bg-petal/50" />}
           {loadStatus === 'ready' && rows.length === 0 && (
-            <p className="text-sm text-stone-500">Nothing in your closet matches “{search.trim()}”.</p>
+            <p className="text-sm text-mocha">Nothing in your closet matches “{search.trim()}”.</p>
           )}
           {rows.map((row) => (
             <div key={row.category}>
-              <h3 className="text-sm font-medium">
+              <h3 className={ui.sectionTitle}>
                 {categoryLabel(row.category)}{' '}
-                <span className="font-normal text-stone-400">{row.items.length}</span>
+                <span className="font-sans text-xs font-normal normal-case tracking-normal text-latte">{row.items.length}</span>
               </h3>
               {/* A row you swipe sideways through (or scroll sideways on a
                   laptop). Items never shrink, so a long row runs off the edge. */}
@@ -435,8 +435,8 @@ export default function OutfitPlanner({
                         onClick={() => toggleItem(item)}
                         aria-pressed={inOutfit}
                         aria-label={`${inOutfit ? 'Remove' : 'Add'} ${name}`}
-                        className={`relative block size-20 overflow-hidden rounded-xl border-2 bg-white ${
-                          inOutfit ? 'border-stone-900' : 'border-transparent'
+                        className={`relative block size-20 overflow-hidden rounded-xl border-2 bg-lace ${
+                          inOutfit ? 'border-rosewood' : 'border-transparent'
                         }`}
                       >
                         {item.url && (
@@ -444,7 +444,7 @@ export default function OutfitPlanner({
                           <img src={item.url} alt="" loading="lazy" className="h-full w-full object-contain" />
                         )}
                         {inOutfit && (
-                          <span className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-stone-900 text-xs text-white">
+                          <span className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-rosewood text-xs text-white">
                             ✓
                           </span>
                         )}
@@ -460,7 +460,7 @@ export default function OutfitPlanner({
         <div className={`space-y-4 p-5 ${ui.card}`}>
           <label className="block">
             <span className={ui.fieldLabel}>
-              Label <span className="font-normal text-stone-400">(optional)</span>
+              Label <span className="font-normal text-latte">(optional)</span>
             </span>
             <input
               value={label}

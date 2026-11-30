@@ -70,7 +70,7 @@ export default function WeekCalendar() {
 
   if (!weekStart) {
     // Placeholder while the page loads in the browser
-    return <div className="mx-auto mt-8 h-64 max-w-5xl animate-pulse rounded-2xl bg-stone-200" />
+    return <div className="mx-auto mt-8 h-64 max-w-5xl animate-pulse rounded-2xl bg-petal/50" />
   }
 
   const todayISO = toISODate(new Date())
@@ -81,7 +81,7 @@ export default function WeekCalendar() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className={ui.pageTitle}>
           {weekOffset === 0 ? 'Upcoming Week' : 'Week of'}{' '}
-          <span className="font-normal text-stone-500">
+          <span className="font-normal text-mocha">
             {monthDay.format(days[0])} – {monthDay.format(days[6])}
           </span>
         </h2>
@@ -101,7 +101,7 @@ export default function WeekCalendar() {
       </div>
 
       {weather && (
-        <p className="mt-1 text-xs text-stone-500">
+        <p className="mt-1 text-xs text-mocha">
           Weather for {weather.place} ({weather.unit})
           {weather.usingFallback && ' · allow location access to see your own'}
         </p>
@@ -124,41 +124,43 @@ export default function WeekCalendar() {
           return (
             <li
               key={iso}
-              className={`rounded-xl border bg-white p-3 md:min-h-56 ${
-                isToday ? 'border-stone-900' : 'border-stone-200'
+              className={`rounded-2xl bg-lace p-2.5 shadow-[0_4px_14px_rgba(67,40,42,0.08)] md:min-h-56 ${
+                isToday
+                  ? 'border-2 border-rosewood shadow-[inset_0_0_0_3px_var(--color-lace),inset_0_0_0_4px_var(--color-rose),0_4px_14px_rgba(67,40,42,0.12)]'
+                  : 'border border-gold/50 shadow-[inset_0_0_0_3px_var(--color-lace),inset_0_0_0_4px_rgba(184,149,90,0.25),0_4px_14px_rgba(67,40,42,0.08)]'
               } ${isPast ? 'opacity-50' : ''}`}
             >
               {/* The day's name opens its Day view */}
               <Link
                 href={`/day/${iso}`}
-                className="flex items-baseline justify-between hover:underline md:block"
+                className="flex items-baseline justify-between rounded-xl bg-linear-to-r from-petal via-blush to-blush/30 px-2.5 py-1 hover:text-rosewood md:block"
               >
-                <p className="font-medium">{dayName.format(day)}</p>
-                <p className="text-xs text-stone-500">
+                <p className="font-display text-lg font-semibold uppercase tracking-[0.15em]">{dayName.format(day)}</p>
+                <p className="text-xs text-mocha">
                   {monthDay.format(day)}
-                  {isToday && ' · Today'}
+                  {isToday && ' · Today ♡'}
                 </p>
               </Link>
 
               {forecast && (
                 <p
-                  className="mt-1 text-xs text-stone-600"
+                  className="mt-1 text-xs text-mocha"
                   title={`${describeWeather(forecast.code).text}, high ${forecast.high}${weather.unit}, low ${forecast.low}${weather.unit}`}
                 >
                   <span aria-hidden>{describeWeather(forecast.code).icon}</span> {forecast.high}° /{' '}
-                  <span className="text-stone-400">{forecast.low}°</span>
+                  <span className="text-latte">{forecast.low}°</span>
                 </p>
               )}
 
               {dayPlans.length === 0 ? (
-                <p className="mt-3 text-xs text-stone-400">No outfits yet</p>
+                <p className="mt-3 text-xs text-latte">No outfits yet</p>
               ) : (
                 // Small collages: a row on a phone, stacked in the narrow
                 // laptop columns. Tapping one opens the Day view.
                 <ul className="mt-3 flex flex-wrap gap-2 md:block md:space-y-2">
                   {dayPlans.map((plan) => (
                     <li key={plan.id} className="w-20 md:w-auto">
-                      <Link href={`/day/${iso}#${plan.id}`} className="block rounded-lg bg-stone-100 p-1 hover:bg-stone-200">
+                      <Link href={`/day/${iso}#${plan.id}`} className="block rounded-lg border border-gold/30 bg-blush/40 p-1 hover:bg-blush">
                         <Collage plan={plan} className="rounded-md" />
                         <p className="mt-1 truncate px-0.5 text-xs font-medium">{plan.label ?? 'Outfit'}</p>
                       </Link>
@@ -170,7 +172,7 @@ export default function WeekCalendar() {
               {!isPast && (
                 <Link
                   href={`/plan?date=${iso}`}
-                  className="mt-3 block rounded-lg border border-dashed border-stone-300 py-1.5 text-center text-xs font-medium text-stone-600 hover:border-stone-900 hover:text-stone-900"
+                  className="mt-3 block rounded-full border border-dashed border-gold py-1.5 text-center font-display text-sm font-semibold tracking-wide text-rosewood hover:bg-blush"
                 >
                   + Plan Outfit
                 </Link>

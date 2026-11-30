@@ -1,17 +1,81 @@
 @import "tailwindcss";
 
-/* App-wide look. For buttons, inputs, cards and text styles, see lib/ui.ts. */
+/* App-wide look: colours, fonts, the page background and a few decorative
+   pieces (curtains, valance, cabinet). For buttons, inputs, cards and text
+   styles, see lib/ui.ts. */
 
 @theme inline {
-  /* The Geist font loaded in app/layout.tsx; Tailwind uses font-sans by default */
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* ---- Fonts (loaded in app/layout.tsx) ----
+     font-sans    body text (Tailwind's default)
+     font-display headings: elegant serif, often in spaced-out capitals
+     font-script  the "Armoire" logo */
+  --font-sans: var(--font-lora), Georgia, serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-script: var(--font-pinyon), cursive;
 }
 
-/* The app has a light design only (no dark mode yet), so the page behind
-   everything matches the grey used on every screen, even when a phone
-   "bounces" past the top or bottom of the page. */
+@theme {
+  /* ---- Colours: a boutique dressing room ----
+     Use them like any Tailwind colour: bg-blush, text-cocoa, border-gold/60 … */
+  --color-cream: #f8efe8; /* page background */
+  --color-lace: #fffaf6; /* cards and boxes */
+  --color-blush: #f6e0dd; /* soft pink fills */
+  --color-petal: #eac3be; /* pink borders and lines */
+  --color-rose: #c98a88; /* dusty rose accents, curtains */
+  --color-rosewood: #9f5862; /* buttons, highlights, links */
+  --color-lavender: #dcd0ea; /* a touch of purple */
+  --color-cocoa: #43282a; /* main text (chocolate brown instead of black) */
+  --color-mocha: #7a5953; /* secondary text */
+  --color-latte: #b0968e; /* faint text and placeholders */
+  --color-espresso: #2a1a18; /* dark wood: the header and closet cabinet */
+  --color-walnut: #462c26; /* lighter wood, for the grain */
+  --color-gold: #b8955a; /* brass trim, frames and ornaments */
+  --color-champagne: #ecdcb8; /* pale gold text on dark wood */
+}
+
+/* The page behind everything: cream trellis wallpaper with little pink
+   flowers, like an old dressing room. The app has a light design only. */
 body {
-  background: var(--color-stone-100);
-  color: var(--color-stone-900);
+  background-color: var(--color-cream);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 0L56 28L28 56L0 28Z' fill='none' stroke='%23eac3be' stroke-width='.8' opacity='.7'/%3E%3Cg fill='%23eac3be' opacity='.6'%3E%3Ccircle cx='28' cy='24.5' r='3'/%3E%3Ccircle cx='28' cy='31.5' r='3'/%3E%3Ccircle cx='24.5' cy='28' r='3'/%3E%3Ccircle cx='31.5' cy='28' r='3'/%3E%3C/g%3E%3Ccircle cx='28' cy='28' r='1.5' fill='%23c98a88' opacity='.7'/%3E%3C/svg%3E");
+  color: var(--color-cocoa);
+}
+
+/* Text selection in the palette's pink */
+::selection {
+  background: var(--color-blush);
+  color: var(--color-cocoa);
+}
+
+/* ---- Decorative pieces (use them like Tailwind classes) ---- */
+
+/* Dark polished wood with a faint vertical grain */
+@utility wood {
+  background-color: var(--color-espresso);
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 40%, rgb(0 0 0 / 0.25)),
+    repeating-linear-gradient(90deg, transparent 0 7px, rgb(70 44 38 / 0.35) 7px 9px, transparent 9px 19px);
+}
+
+/* A row of pink curtain scallops hanging under the header */
+@utility valance {
+  height: 14px;
+  background-image: radial-gradient(circle at 50% 0, var(--color-rose) 11px, transparent 11.5px);
+  background-size: 24px 14px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 2px 2px rgb(67 40 42 / 0.15));
+}
+
+/* Gathered dusty-rose curtain folds (the Log in page) */
+@utility curtain {
+  background-image:
+    linear-gradient(180deg, rgb(255 240 230 / 0.25), transparent 30%, rgb(67 40 42 / 0.2)),
+    repeating-linear-gradient(90deg, #d7a19d 0 6px, #ecc6bf 14px, #c4807d 26px, #d7a19d 32px);
+}
+
+/* A display cubby in the closet cabinet: pink lining lit from above */
+@utility cubby {
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgb(255 246 232 / 0.95), transparent 70%),
+    linear-gradient(180deg, var(--color-blush), var(--color-petal));
 }

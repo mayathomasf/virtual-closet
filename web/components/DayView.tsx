@@ -81,7 +81,7 @@ export default function DayView({ date }: { date: string }) {
 
   return (
     <section className="mx-auto mt-8 max-w-5xl">
-      <Link href="/" className="text-sm text-stone-500 hover:underline">
+      <Link href="/" className="text-sm text-mocha hover:underline">
         ← Back to calendar
       </Link>
 
@@ -118,7 +118,7 @@ export default function DayView({ date }: { date: string }) {
       )}
 
       {status === 'loading' && (
-        <div className="mt-6 aspect-[3/4] w-full max-w-xs animate-pulse rounded-2xl bg-stone-200" />
+        <div className="mt-6 aspect-[3/4] w-full max-w-xs animate-pulse rounded-2xl bg-petal/50" />
       )}
 
       {status === 'ready' && plans.length === 0 && (
@@ -138,20 +138,20 @@ export default function DayView({ date }: { date: string }) {
             className={`scroll-mt-4 p-4 ${ui.card}`}
           >
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="truncate font-semibold">{plan.label ?? 'Outfit'}</h3>
-              <span className="shrink-0 text-xs text-stone-400">
+              <h3 className="truncate font-display text-xl font-semibold tracking-wide">{plan.label ?? 'Outfit'}</h3>
+              <span className="shrink-0 text-xs text-latte">
                 {plan.items.length} {plan.items.length === 1 ? 'piece' : 'pieces'}
               </span>
             </div>
 
-            <Collage plan={plan} className="mt-3 rounded-xl border border-stone-100" />
+            <Collage plan={plan} className="mt-3 rounded-xl border border-blush" />
 
             {/* What's in it, front to back */}
-            <ul className="mt-3 space-y-0.5 text-sm text-stone-600">
+            <ul className="mt-3 space-y-0.5 text-sm text-mocha">
               {[...plan.items].reverse().map((item) => (
                 <li key={item.id} className="truncate">
                   {item.name ?? categoryLabel(item.category)}
-                  {item.brand && <span className="text-stone-400"> · {item.brand}</span>}
+                  {item.brand && <span className="text-latte"> · {item.brand}</span>}
                 </li>
               ))}
             </ul>

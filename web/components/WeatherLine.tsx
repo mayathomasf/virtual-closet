@@ -13,11 +13,11 @@ export default function WeatherLine({ date, className = '' }: { date: string; cl
 
   const { icon, text } = describeWeather(forecast.code)
   return (
-    <p className={`text-sm text-stone-600 ${className}`}>
+    <p className={`text-sm text-mocha ${className}`}>
       <span aria-hidden>{icon}</span> {text} · High {forecast.high}
       {weather.unit} · Low {forecast.low}
       {weather.unit}
-      <span className="text-stone-400"> · {weather.place}</span>
+      <span className="text-latte"> · {weather.place}</span>
     </p>
   )
 }

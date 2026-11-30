@@ -13,7 +13,7 @@ export default function Collage({
 }) {
   return (
     <div
-      className={`relative overflow-hidden bg-white ${className}`}
+      className={`relative overflow-hidden bg-lace ${className}`}
       style={{ aspectRatio: COLLAGE_ASPECT }}
     >
       {plan.items.map((item) => {
