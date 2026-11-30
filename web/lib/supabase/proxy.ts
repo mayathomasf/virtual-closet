@@ -6,9 +6,16 @@ import { NextResponse, type NextRequest } from 'next/server'
 const PUBLIC_PATHS = ['/login', '/signup', '/auth']
 
 // Shows a readable message instead of a bare "Internal Server Error".
+// The details (which setting is missing, and where to fix it) are shown only
+// in development. On the live site visitors get a short message, and the
+// details go to the logs (Vercel → your project → Logs).
 function setupError(message: string) {
-  console.error(`[proxy] ${message}`)
-  return new NextResponse(`Virtual Closet setup problem:\n\n${message}`, {
+  console.error(`[proxy] Setup problem: ${message}`)
+  const body =
+    process.env.NODE_ENV === 'development'
+      ? `Virtual Closet setup problem:\n\n${message}`
+      : "Virtual Closet isn't available right now. Please try again in a few minutes."
+  return new NextResponse(body, {
     status: 500,
     headers: { 'content-type': 'text/plain; charset=utf-8' },
   })
