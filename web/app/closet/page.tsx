@@ -1,4 +1,4 @@
-import AppHeader from '@/components/AppHeader'
+import AppPage from '@/components/AppPage'
 import ClosetGrid from '@/components/ClosetGrid'
 import { requireUser } from '@/lib/auth'
 import { isCategory } from '@/lib/types'
@@ -14,9 +14,8 @@ export default async function ClosetPage({ searchParams }: Props) {
   const initialCategory = typeof category === 'string' && isCategory(category) ? category : 'all'
 
   return (
-    <main className="min-h-screen bg-stone-100 px-4 py-8 text-stone-900">
-      <AppHeader email={user.email} />
+    <AppPage email={user.email}>
       <ClosetGrid initialCategory={initialCategory} />
-    </main>
+    </AppPage>
   )
 }

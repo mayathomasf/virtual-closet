@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import AppHeader from '@/components/AppHeader'
+import AppPage from '@/components/AppPage'
 import EditItemForm from '@/components/EditItemForm'
 import { requireUser } from '@/lib/auth'
 import { ITEM_COLUMNS } from '@/lib/items'
@@ -26,9 +26,8 @@ export default async function EditItemPage({ params }: PageProps<'/closet/[id]'>
   const [item] = await addImageUrls(supabase, [data as Item])
 
   return (
-    <main className="min-h-screen bg-stone-100 px-4 py-8 text-stone-900">
-      <AppHeader email={user.email} />
+    <AppPage email={user.email}>
       <EditItemForm item={item} />
-    </main>
+    </AppPage>
   )
 }

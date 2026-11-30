@@ -10,6 +10,8 @@ import { addDays, defaultWeekStart, toISODate } from '@/lib/dates'
 import type { PlanWithItems } from '@/lib/types'
 import Collage from '@/components/Collage'
 import { describeWeather, useWeather } from '@/lib/weather'
+import { goToLogin } from '@/lib/goToLogin'
+import { ui } from '@/lib/ui'
 
 // true in the browser, false while the server pre-renders the page.
 // The server doesn't know the user's timezone, so the calendar only draws
@@ -22,8 +24,6 @@ function useIsBrowser() {
 const dayName = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
 const monthDay = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
 
-const navButton =
-  'rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50'
 
 export default function WeekCalendar() {
   const isBrowser = useIsBrowser()
@@ -44,7 +44,7 @@ export default function WeekCalendar() {
     fetch(`/api/plans?from=${from}&to=${to}`)
       .then(async (res) => {
         if (res.status === 401) {
-          window.location.href = '/login'
+          goToLogin()
           return
         }
         if (!res.ok) throw new Error(`GET /api/plans failed: ${res.status}`)
@@ -79,22 +79,22 @@ export default function WeekCalendar() {
   return (
     <section className="mx-auto mt-8 max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">
-          {weekOffset === 0 ? 'Upcoming week' : 'Week of'}{' '}
+        <h2 className={ui.pageTitle}>
+          {weekOffset === 0 ? 'Upcoming Week' : 'Week of'}{' '}
           <span className="font-normal text-stone-500">
             {monthDay.format(days[0])} – {monthDay.format(days[6])}
           </span>
         </h2>
         <div className="flex gap-2">
-          <button type="button" onClick={() => goToWeek(weekOffset - 1)} aria-label="Previous week" className={navButton}>
+          <button type="button" onClick={() => goToWeek(weekOffset - 1)} aria-label="Previous week" className={ui.buttonSecondary}>
             ←
           </button>
           {weekOffset !== 0 && (
-            <button type="button" onClick={() => goToWeek(0)} className={navButton}>
+            <button type="button" onClick={() => goToWeek(0)} className={ui.buttonSecondary}>
               Back to upcoming
             </button>
           )}
-          <button type="button" onClick={() => goToWeek(weekOffset + 1)} aria-label="Next week" className={navButton}>
+          <button type="button" onClick={() => goToWeek(weekOffset + 1)} aria-label="Next week" className={ui.buttonSecondary}>
             →
           </button>
         </div>
@@ -108,7 +108,7 @@ export default function WeekCalendar() {
       )}
 
       {status === 'error' && (
-        <p role="alert" className="mt-4 text-sm text-red-700">
+        <p role="alert" className={`mt-4 ${ui.errorText}`}>
           Couldn&apos;t load your plans. Try refreshing the page.
         </p>
       )}

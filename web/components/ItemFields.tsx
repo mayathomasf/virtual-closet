@@ -4,16 +4,14 @@
 
 import { MAX_LENGTH } from '@/lib/items'
 import { CATEGORIES, categoryLabel, type Category } from '@/lib/types'
-
-export const inputClass =
-  'mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 outline-none focus:border-stone-900'
+import { ui } from '@/lib/ui'
 
 // What the boxes hold while you type ('' = nothing picked or typed yet)
 export type ItemFieldValues = { category: Category | ''; name: string; brand: string; size: string }
 
 export const emptyItemFields: ItemFieldValues = { category: '', name: '', brand: '', size: '' }
 
-const Optional = () => <span className="font-normal text-stone-400">(optional)</span>
+const Optional = () => <span className={ui.optional}>(optional)</span>
 
 export default function ItemFields({
   values,
@@ -27,12 +25,12 @@ export default function ItemFields({
   return (
     <>
       <label className="block">
-        <span className="text-sm font-medium">Category</span>
+        <span className={ui.fieldLabel}>Category</span>
         <select
           value={values.category}
           onChange={(e) => set('category')(e.target.value)}
           required
-          className={inputClass}
+          className={ui.input}
         >
           <option value="" disabled>
             Choose one…
@@ -46,7 +44,7 @@ export default function ItemFields({
       </label>
 
       <label className="block">
-        <span className="text-sm font-medium">
+        <span className={ui.fieldLabel}>
           Name <Optional />
         </span>
         <input
@@ -54,13 +52,13 @@ export default function ItemFields({
           onChange={(e) => set('name')(e.target.value)}
           maxLength={MAX_LENGTH.name}
           placeholder="e.g. White linen shirt"
-          className={inputClass}
+          className={ui.input}
         />
       </label>
 
       <div className="grid grid-cols-[2fr_1fr] gap-3">
         <label className="block">
-          <span className="text-sm font-medium">
+          <span className={ui.fieldLabel}>
             Brand <Optional />
           </span>
           <input
@@ -68,11 +66,11 @@ export default function ItemFields({
             onChange={(e) => set('brand')(e.target.value)}
             maxLength={MAX_LENGTH.brand}
             placeholder="e.g. Zara"
-            className={inputClass}
+            className={ui.input}
           />
         </label>
         <label className="block">
-          <span className="text-sm font-medium">
+          <span className={ui.fieldLabel}>
             Size <Optional />
           </span>
           <input
@@ -80,7 +78,7 @@ export default function ItemFields({
             onChange={(e) => set('size')(e.target.value)}
             maxLength={MAX_LENGTH.size}
             placeholder="e.g. M"
-            className={inputClass}
+            className={ui.input}
           />
         </label>
       </div>

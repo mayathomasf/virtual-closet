@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import AppHeader from '@/components/AppHeader'
+import AppPage from '@/components/AppPage'
 import DayView from '@/components/DayView'
 import { requireUser } from '@/lib/auth'
 import { isRealDate } from '@/lib/plans'
@@ -11,10 +11,9 @@ export default async function DayPage({ params }: PageProps<'/day/[date]'>) {
   if (!isRealDate(date)) notFound()
 
   return (
-    <main className="min-h-screen bg-stone-100 px-4 py-8 text-stone-900">
-      <AppHeader email={user.email} />
+    <AppPage email={user.email}>
       {/* key: start fresh when the arrows move to another day */}
       <DayView key={date} date={date} />
-    </main>
+    </AppPage>
   )
 }

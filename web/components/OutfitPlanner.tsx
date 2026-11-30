@@ -18,6 +18,8 @@ import {
   type LayoutSpot,
   type PlanWithItems,
 } from '@/lib/types'
+import { goToLogin } from '@/lib/goToLogin'
+import { ui } from '@/lib/ui'
 
 type Layout = Record<string, LayoutSpot> // keyed by item id
 
@@ -59,10 +61,6 @@ function shiftLayer(layout: Layout, id: string, step: 1 | -1): Layout {
   return numberLayers(layout, ids)
 }
 
-const inputClass =
-  'mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 outline-none focus:border-stone-900'
-const smallButton =
-  'rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50'
 
 // editId: the saved outfit being edited (/plan?edit=<id>), or null for a new one
 export default function OutfitPlanner({
@@ -97,7 +95,7 @@ export default function OutfitPlanner({
     async function getJson<T>(url: string): Promise<T> {
       const res = await fetch(url)
       if (res.status === 401) {
-        window.location.href = '/login'
+        goToLogin()
         throw new Error('Not logged in')
       }
       if (!res.ok) throw new Error(`GET ${url} failed: ${res.status}`)
@@ -245,7 +243,7 @@ export default function OutfitPlanner({
         }),
       })
       if (res.status === 401) {
-        window.location.href = '/login'
+        goToLogin()
         return
       }
       const result: { error?: string } = await res.json().catch(() => ({}))
@@ -262,7 +260,7 @@ export default function OutfitPlanner({
 
   if (loadStatus === 'error') {
     return (
-      <p role="alert" className="mx-auto mt-8 max-w-5xl text-sm text-red-700">
+      <p role="alert" className={`mx-auto mt-8 max-w-5xl ${ui.errorText}`}>
         {editId
           ? "Couldn't load this outfit. It may have been deleted. Go back and try again."
           : "Couldn't load your closet. Try refreshing the page."}
@@ -271,9 +269,9 @@ export default function OutfitPlanner({
   }
   if (loadStatus === 'ready' && items.length === 0) {
     return (
-      <p className="mx-auto mt-10 max-w-5xl text-center text-sm text-stone-500">
+      <p className={`mx-auto mt-10 max-w-5xl text-center ${ui.muted}`}>
         Your closet is empty.{' '}
-        <Link href="/closet/add" className="font-medium text-stone-900 underline">
+        <Link href="/closet/add" className={ui.link}>
           Add some clothes
         </Link>{' '}
         first, then come back to plan an outfit.
@@ -289,7 +287,7 @@ export default function OutfitPlanner({
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold">{editId ? 'Edit Outfit' : 'Plan Outfit'}</h2>
+            <h2 className={ui.pageTitle}>{editId ? 'Edit Outfit' : 'Plan Outfit'}</h2>
             {/* The forecast for the chosen date, so you can dress for it */}
             {date && <WeatherLine date={date} className="mt-0.5" />}
           </div>
@@ -301,7 +299,7 @@ export default function OutfitPlanner({
                 e.preventDefault()
               }
             }}
-            className={smallButton}
+            className={ui.buttonSecondary}
           >
             Cancel
           </Link>
@@ -372,7 +370,7 @@ export default function OutfitPlanner({
                   type="button"
                   onClick={() => setLayout(shiftLayer(layout, selectedId, 1))}
                   disabled={selected.z === pickedIds.length}
-                  className={`${smallButton} disabled:opacity-40`}
+                  className={ui.buttonSecondary}
                 >
                   Bring forward
                 </button>
@@ -380,14 +378,14 @@ export default function OutfitPlanner({
                   type="button"
                   onClick={() => setLayout(shiftLayer(layout, selectedId, -1))}
                   disabled={selected.z === 1}
-                  className={`${smallButton} disabled:opacity-40`}
+                  className={ui.buttonSecondary}
                 >
                   Send backward
                 </button>
                 <button
                   type="button"
                   onClick={() => removeItem(selectedId)}
-                  className={`${smallButton} text-red-700`}
+                  className={`${ui.buttonSecondary} text-red-700`}
                 >
                   Remove
                 </button>
@@ -410,7 +408,7 @@ export default function OutfitPlanner({
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name or brand"
           aria-label="Search your closet by name or brand"
-          className={inputClass}
+          className={ui.input}
         />
 
         <div className={`space-y-4 ${loadStatus === 'loading' ? 'animate-pulse opacity-60' : ''}`}>
@@ -459,9 +457,9 @@ export default function OutfitPlanner({
           ))}
         </div>
 
-        <div className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
+        <div className={`space-y-4 p-5 ${ui.card}`}>
           <label className="block">
-            <span className="text-sm font-medium">
+            <span className={ui.fieldLabel}>
               Label <span className="font-normal text-stone-400">(optional)</span>
             </span>
             <input
@@ -469,16 +467,16 @@ export default function OutfitPlanner({
               onChange={(e) => setLabel(e.target.value)}
               maxLength={50}
               placeholder="e.g. class, dinner, gym"
-              className={inputClass}
+              className={ui.input}
             />
           </label>
           <label className="block">
-            <span className="text-sm font-medium">Date</span>
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className={inputClass} />
+            <span className={ui.fieldLabel}>Date</span>
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className={ui.input} />
           </label>
 
           {error && (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className={ui.errorText}>
               {error}
             </p>
           )}
@@ -487,7 +485,7 @@ export default function OutfitPlanner({
             type="button"
             onClick={save}
             disabled={saving || pickedIds.length === 0}
-            className="w-full rounded-lg bg-stone-900 py-2 font-medium text-white disabled:opacity-50"
+            className={ui.buttonPrimaryFull}
           >
             {saving ? 'Saving…' : editId ? 'Save changes' : 'Save outfit'}
           </button>

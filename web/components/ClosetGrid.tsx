@@ -6,6 +6,8 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { CATEGORIES, categoryLabel, type Category, type ItemWithUrl } from '@/lib/types'
+import { goToLogin } from '@/lib/goToLogin'
+import { ui } from '@/lib/ui'
 
 export type Tab = Category | 'all'
 const TABS: Tab[] = ['all', ...CATEGORIES]
@@ -23,7 +25,7 @@ export default function ClosetGrid({ initialCategory }: { initialCategory: Tab }
     fetch(`/api/items${query}`)
       .then(async (res) => {
         if (res.status === 401) {
-          window.location.href = '/login'
+          goToLogin()
           return
         }
         if (!res.ok) throw new Error(`GET /api/items failed: ${res.status}`)
@@ -53,12 +55,12 @@ export default function ClosetGrid({ initialCategory }: { initialCategory: Tab }
   return (
     <section className="mx-auto mt-8 max-w-5xl">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">My closet</h2>
+        <h2 className={ui.pageTitle}>My Closet</h2>
         <Link
           href="/closet/add"
-          className="rounded-lg bg-stone-900 px-3 py-1.5 text-sm font-medium text-white"
+          className={ui.buttonPrimarySmall}
         >
-          + Add item
+          + Add Item
         </Link>
       </div>
 
@@ -82,15 +84,15 @@ export default function ClosetGrid({ initialCategory }: { initialCategory: Tab }
       </div>
 
       {status === 'error' && (
-        <p role="alert" className="mt-4 text-sm text-red-700">
+        <p role="alert" className={`mt-4 ${ui.errorText}`}>
           Couldn&apos;t load your closet. Try refreshing the page.
         </p>
       )}
 
       {status === 'ready' && items.length === 0 && (
-        <p className="mt-10 text-center text-sm text-stone-500">
+        <p className={`mt-10 text-center ${ui.muted}`}>
           Nothing here yet.{' '}
-          <Link href="/closet/add" className="font-medium text-stone-900 underline">
+          <Link href="/closet/add" className={ui.link}>
             Add an item
           </Link>
         </p>

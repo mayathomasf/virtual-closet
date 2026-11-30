@@ -8,6 +8,8 @@ import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import ItemFields, { type ItemFieldValues } from '@/components/ItemFields'
 import { categoryLabel, type ItemWithUrl } from '@/lib/types'
+import { goToLogin } from '@/lib/goToLogin'
+import { ui } from '@/lib/ui'
 
 export default function EditItemForm({ item }: { item: ItemWithUrl }) {
   const router = useRouter()
@@ -23,7 +25,7 @@ export default function EditItemForm({ item }: { item: ItemWithUrl }) {
   // Send the user to the login page if their session ran out
   function loggedOut(res: Response) {
     if (res.status !== 401) return false
-    window.location.href = '/login'
+    goToLogin()
     return true
   }
 
@@ -70,13 +72,13 @@ export default function EditItemForm({ item }: { item: ItemWithUrl }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto mt-8 max-w-md space-y-5 rounded-2xl bg-white p-6 shadow-sm"
+      className={ui.formCard}
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Edit item</h2>
+        <h2 className={ui.pageTitle}>Edit Item</h2>
         <Link
           href={`/closet?category=${item.category}`}
-          className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50"
+          className={ui.buttonSecondary}
         >
           Cancel
         </Link>
@@ -92,7 +94,7 @@ export default function EditItemForm({ item }: { item: ItemWithUrl }) {
       <ItemFields values={fields} onChange={setFields} />
 
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className={ui.errorText}>
           {error}
         </p>
       )}
@@ -100,7 +102,7 @@ export default function EditItemForm({ item }: { item: ItemWithUrl }) {
       <button
         type="submit"
         disabled={busy}
-        className="w-full rounded-lg bg-stone-900 py-2 font-medium text-white disabled:opacity-50"
+        className={ui.buttonPrimaryFull}
       >
         {status === 'saving' ? 'Saving…' : 'Save changes'}
       </button>
@@ -109,7 +111,7 @@ export default function EditItemForm({ item }: { item: ItemWithUrl }) {
         type="button"
         onClick={handleDelete}
         disabled={busy}
-        className="w-full rounded-lg border border-red-200 py-2 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+        className={ui.buttonDangerFull}
       >
         {status === 'deleting' ? 'Deleting…' : 'Delete item'}
       </button>

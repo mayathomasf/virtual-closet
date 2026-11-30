@@ -9,14 +9,13 @@ import Collage from '@/components/Collage'
 import WeatherLine from '@/components/WeatherLine'
 import { addDays, toISODate } from '@/lib/dates'
 import { categoryLabel, type PlanWithItems } from '@/lib/types'
+import { goToLogin } from '@/lib/goToLogin'
+import { ui } from '@/lib/ui'
 
 
 // A fixed locale, so the server and the browser write the date the same way.
 // The Date is built from the date's own numbers, so timezones don't matter.
 const longDate = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
-
-const smallButton =
-  'rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50'
 
 export default function DayView({ date }: { date: string }) {
   const [plans, setPlans] = useState<PlanWithItems[]>([])
@@ -34,7 +33,7 @@ export default function DayView({ date }: { date: string }) {
     fetch(`/api/plans?from=${date}&to=${date}`)
       .then(async (res) => {
         if (res.status === 401) {
-          window.location.href = '/login'
+          goToLogin()
           return
         }
         if (!res.ok) throw new Error(`GET /api/plans failed: ${res.status}`)
@@ -67,7 +66,7 @@ export default function DayView({ date }: { date: string }) {
     try {
       const res = await fetch(`/api/plans/${plan.id}`, { method: 'DELETE' })
       if (res.status === 401) {
-        window.location.href = '/login'
+        goToLogin()
         return
       }
       // 404 means it's already gone, which is what we wanted anyway
@@ -88,17 +87,17 @@ export default function DayView({ date }: { date: string }) {
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Link href={`/day/${previousDay}`} aria-label="Previous day" className={smallButton}>
+          <Link href={`/day/${previousDay}`} aria-label="Previous day" className={ui.buttonSecondary}>
             ←
           </Link>
-          <h2 className="text-lg font-semibold">{longDate.format(day)}</h2>
-          <Link href={`/day/${nextDay}`} aria-label="Next day" className={smallButton}>
+          <h2 className={ui.pageTitle}>{longDate.format(day)}</h2>
+          <Link href={`/day/${nextDay}`} aria-label="Next day" className={ui.buttonSecondary}>
             →
           </Link>
         </div>
         <Link
           href={`/plan?date=${date}`}
-          className="rounded-lg bg-stone-900 px-3 py-1.5 text-sm font-medium text-white"
+          className={ui.buttonPrimarySmall}
         >
           + Plan Outfit
         </Link>
@@ -108,12 +107,12 @@ export default function DayView({ date }: { date: string }) {
       <WeatherLine date={date} className="mt-3" />
 
       {status === 'error' && (
-        <p role="alert" className="mt-6 text-sm text-red-700">
+        <p role="alert" className={`mt-6 ${ui.errorText}`}>
           Couldn&apos;t load this day&apos;s outfits. Try refreshing the page.
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-6 text-sm text-red-700">
+        <p role="alert" className={`mt-6 ${ui.errorText}`}>
           {error}
         </p>
       )}
@@ -123,9 +122,9 @@ export default function DayView({ date }: { date: string }) {
       )}
 
       {status === 'ready' && plans.length === 0 && (
-        <p className="mt-10 text-center text-sm text-stone-500">
+        <p className={`mt-10 text-center ${ui.muted}`}>
           No outfits planned for this day yet.{' '}
-          <Link href={`/plan?date=${date}`} className="font-medium text-stone-900 underline">
+          <Link href={`/plan?date=${date}`} className={ui.link}>
             Plan one
           </Link>
         </p>
@@ -136,7 +135,7 @@ export default function DayView({ date }: { date: string }) {
           <li
             key={plan.id}
             id={plan.id}
-            className="scroll-mt-4 rounded-2xl bg-white p-4 shadow-sm"
+            className={`scroll-mt-4 p-4 ${ui.card}`}
           >
             <div className="flex items-baseline justify-between gap-2">
               <h3 className="truncate font-semibold">{plan.label ?? 'Outfit'}</h3>
@@ -158,14 +157,14 @@ export default function DayView({ date }: { date: string }) {
             </ul>
 
             <div className="mt-4 flex gap-2">
-              <Link href={`/plan?edit=${plan.id}`} className={smallButton}>
+              <Link href={`/plan?edit=${plan.id}`} className={ui.buttonSecondary}>
                 Edit
               </Link>
               <button
                 type="button"
                 onClick={() => deletePlan(plan)}
                 disabled={deletingId === plan.id}
-                className={`${smallButton} text-red-700 disabled:opacity-50`}
+                className={`${ui.buttonSecondary} text-red-700`}
               >
                 {deletingId === plan.id ? 'Deleting…' : 'Delete'}
               </button>

@@ -10,6 +10,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import ItemFields, { emptyItemFields } from '@/components/ItemFields'
 import { removePhotoBackground } from '@/lib/backgroundRemoval'
 import { shrinkImage } from '@/lib/images'
+import { goToLogin } from '@/lib/goToLogin'
+import { ui } from '@/lib/ui'
 
 // A photo ready to upload, plus a temporary URL for showing it on the page
 type Photo = { blob: Blob; url: string }
@@ -108,7 +110,7 @@ export default function AddItemForm() {
     try {
       const res = await fetch('/api/items', { method: 'POST', body })
       if (res.status === 401) {
-        window.location.href = '/login'
+        goToLogin()
         return
       }
       const result: { error?: string } = await res.json().catch(() => ({}))
@@ -143,12 +145,12 @@ export default function AddItemForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto mt-8 max-w-md space-y-5 rounded-2xl bg-white p-6 shadow-sm"
+      className={ui.formCard}
     >
-      <h2 className="text-lg font-semibold">Add item</h2>
+      <h2 className={ui.pageTitle}>Add Item</h2>
 
       <label className="block">
-        <span className="text-sm font-medium">Photo</span>
+        <span className={ui.fieldLabel}>Photo</span>
         <input
           type="file"
           accept="image/*"
@@ -209,7 +211,7 @@ export default function AddItemForm() {
       <ItemFields values={fields} onChange={setFields} />
 
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className={ui.errorText}>
           {error}
         </p>
       )}
@@ -217,7 +219,7 @@ export default function AddItemForm() {
       <button
         type="submit"
         disabled={busy || !chosen}
-        className="w-full rounded-lg bg-stone-900 py-2 font-medium text-white disabled:opacity-50"
+        className={ui.buttonPrimaryFull}
       >
         {status === 'saving'
           ? 'Saving…'

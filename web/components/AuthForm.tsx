@@ -6,9 +6,7 @@
 import Link from 'next/link'
 import { useActionState } from 'react'
 import { logIn, signUp, type AuthState } from '@/app/login/actions'
-
-const inputClass =
-  'mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 outline-none focus:border-stone-900'
+import { ui } from '@/lib/ui'
 
 export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
   const isLogin = mode === 'login'
@@ -20,7 +18,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-stone-100 px-4 text-stone-900">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-sm">
+      <div className={`w-full max-w-sm p-8 ${ui.card}`}>
         <h1 className="text-center text-2xl font-semibold">Virtual Closet</h1>
         <p className="mt-1 text-center text-stone-500">
           {isLogin ? 'Log in' : 'Create an account'}
@@ -28,31 +26,31 @@ export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
 
         <form action={formAction} className="mt-6 space-y-4">
           <label className="block">
-            <span className="text-sm font-medium">Email</span>
+            <span className={ui.fieldLabel}>Email</span>
             <input
               name="email"
               type="email"
               required
               autoComplete="email"
               defaultValue={state.email}
-              className={inputClass}
+              className={ui.input}
             />
           </label>
 
           <label className="block">
-            <span className="text-sm font-medium">Password</span>
+            <span className={ui.fieldLabel}>Password</span>
             <input
               name="password"
               type="password"
               required
               minLength={6}
               autoComplete={isLogin ? 'current-password' : 'new-password'}
-              className={inputClass}
+              className={ui.input}
             />
           </label>
 
           {state.error && (
-            <p role="alert" className="text-sm text-red-700">{state.error}</p>
+            <p role="alert" className={ui.errorText}>{state.error}</p>
           )}
           {state.message && (
             <p className="text-sm text-green-800">{state.message}</p>
@@ -61,17 +59,17 @@ export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
           <button
             type="submit"
             disabled={pending}
-            className="w-full rounded-lg bg-stone-900 py-2 font-medium text-white disabled:opacity-50"
+            className={ui.buttonPrimaryFull}
           >
             {pending ? 'One moment…' : isLogin ? 'Log in' : 'Sign up'}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-stone-500">
+        <p className={`mt-6 text-center ${ui.muted}`}>
           {isLogin ? 'New here? ' : 'Already have an account? '}
           <Link
             href={isLogin ? '/signup' : '/login'}
-            className="font-medium text-stone-900 underline"
+            className={ui.link}
           >
             {isLogin ? 'Sign up' : 'Log in'}
           </Link>

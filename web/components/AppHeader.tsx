@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { logOut } from '@/app/login/actions'
+import { ui } from '@/lib/ui'
 
 // The bar across the top of every logged-in page.
 export default function AppHeader({ email }: { email?: string }) {
@@ -22,10 +23,7 @@ export default function AppHeader({ email }: { email?: string }) {
       <div className="flex items-center gap-3">
         {email && <span className="hidden text-sm text-stone-500 sm:inline">{email}</span>}
         <form action={logOut}>
-          <button
-            type="submit"
-            className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
-          >
+          <button type="submit" className={ui.buttonSecondary}>
             Log out
           </button>
         </form>
