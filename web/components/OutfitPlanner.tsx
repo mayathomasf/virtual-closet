@@ -15,6 +15,7 @@ import {
   type Category,
   type ItemWithUrl,
   type LayoutSpot,
+  type PlanWithItems,
 } from '@/lib/types'
 
 type Layout = Record<string, LayoutSpot> // keyed by item id
@@ -62,7 +63,14 @@ const inputClass =
 const smallButton =
   'rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50'
 
-export default function OutfitPlanner({ initialDate }: { initialDate: string }) {
+// editId: the saved outfit being edited (/plan?edit=<id>), or null for a new one
+export default function OutfitPlanner({
+  initialDate,
+  editId,
+}: {
+  initialDate: string
+  editId: string | null
+}) {
   const router = useRouter()
   const [items, setItems] = useState<ItemWithUrl[]>([])
   const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -81,21 +89,41 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
     { mode: 'move'; id: string; grabX: number; grabY: number } | { mode: 'resize'; id: string } | null
   >(null)
 
-  // Load the whole closet once.
+  // Load the whole closet once, plus the saved outfit when editing one.
   useEffect(() => {
     let ignore = false
-    fetch('/api/items')
-      .then(async (res) => {
-        if (res.status === 401) {
-          window.location.href = '/login'
-          return
+
+    async function getJson<T>(url: string): Promise<T> {
+      const res = await fetch(url)
+      if (res.status === 401) {
+        window.location.href = '/login'
+        throw new Error('Not logged in')
+      }
+      if (!res.ok) throw new Error(`GET ${url} failed: ${res.status}`)
+      return res.json()
+    }
+
+    Promise.all([
+      getJson<{ items: ItemWithUrl[] }>('/api/items'),
+      editId ? getJson<{ plan: PlanWithItems }>(`/api/plans/${editId}`) : null,
+    ])
+      .then(([closet, saved]) => {
+        if (ignore) return
+        setItems(closet.items)
+        if (saved) {
+          setDate(saved.plan.date)
+          setLabel(saved.plan.label ?? '')
+          // Only pieces still in the closet (restack also renumbers the layers)
+          const stillThere = new Set(closet.items.map((item) => item.id))
+          setLayout(
+            restack(
+              Object.fromEntries(
+                Object.entries(saved.plan.layout).filter(([id]) => stillThere.has(id))
+              )
+            )
+          )
         }
-        if (!res.ok) throw new Error(`GET /api/items failed: ${res.status}`)
-        const body: { items: ItemWithUrl[] } = await res.json()
-        if (!ignore) {
-          setItems(body.items)
-          setLoadStatus('ready')
-        }
+        setLoadStatus('ready')
       })
       .catch(() => {
         if (!ignore) setLoadStatus('error')
@@ -103,7 +131,7 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
     return () => {
       ignore = true
     }
-  }, [])
+  }, [editId])
 
   const itemsById = new Map(items.map((item) => [item.id, item]))
   const pickedIds = Object.keys(layout)
@@ -203,8 +231,9 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
     )
 
     try {
-      const res = await fetch('/api/plans', {
-        method: 'POST',
+      // A new outfit is created with POST; an edited one is replaced with PATCH
+      const res = await fetch(editId ? `/api/plans/${editId}` : '/api/plans', {
+        method: editId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           date,
@@ -220,7 +249,8 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
       }
       const result: { error?: string } = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(result.error ?? `Saving failed (${res.status})`)
-      router.push('/')
+      // Show the day it was saved to, so you can see it straight away
+      router.push(`/day/${date}`)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Saving failed.')
       setSaving(false)
@@ -232,7 +262,9 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
   if (loadStatus === 'error') {
     return (
       <p role="alert" className="mx-auto mt-8 max-w-5xl text-sm text-red-700">
-        Couldn&apos;t load your closet. Try refreshing the page.
+        {editId
+          ? "Couldn't load this outfit. It may have been deleted. Go back and try again."
+          : "Couldn't load your closet. Try refreshing the page."}
       </p>
     )
   }
@@ -255,12 +287,12 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
       {/* Left on a laptop, top on a phone: the collage and its controls */}
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">Plan Outfit</h2>
+          <h2 className="text-lg font-semibold">{editId ? 'Edit Outfit' : 'Plan Outfit'}</h2>
           <Link
-            href="/"
+            href={editId ? `/day/${date}` : '/'}
             onClick={(e) => {
               // Don't throw away an outfit in progress without asking
-              if (pickedIds.length > 0 && !window.confirm('Leave without saving this outfit?')) {
+              if (pickedIds.length > 0 && !window.confirm('Leave without saving?')) {
                 e.preventDefault()
               }
             }}
@@ -452,7 +484,7 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
             disabled={saving || pickedIds.length === 0}
             className="w-full rounded-lg bg-stone-900 py-2 font-medium text-white disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'Save outfit'}
+            {saving ? 'Saving…' : editId ? 'Save changes' : 'Save outfit'}
           </button>
         </div>
       </div>

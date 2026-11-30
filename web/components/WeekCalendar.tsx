@@ -7,7 +7,8 @@
 import Link from 'next/link'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { addDays, defaultWeekStart, toISODate } from '@/lib/dates'
-import type { Plan } from '@/lib/types'
+import type { PlanWithItems } from '@/lib/types'
+import Collage from '@/components/Collage'
 
 // true in the browser, false while the server pre-renders the page.
 // The server doesn't know the user's timezone, so the calendar only draws
@@ -26,7 +27,7 @@ const navButton =
 export default function WeekCalendar() {
   const isBrowser = useIsBrowser()
   const [weekOffset, setWeekOffset] = useState(0) // 0 = default week, 1 = the one after…
-  const [plans, setPlans] = useState<Plan[]>([])
+  const [plans, setPlans] = useState<PlanWithItems[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
 
   const weekStart = isBrowser ? addDays(defaultWeekStart(), weekOffset * 7) : null
@@ -45,7 +46,7 @@ export default function WeekCalendar() {
           return
         }
         if (!res.ok) throw new Error(`GET /api/plans failed: ${res.status}`)
-        const body: { plans: Plan[] } = await res.json()
+        const body: { plans: PlanWithItems[] } = await res.json()
         if (!ignore) {
           setPlans(body.plans)
           setStatus('ready')
@@ -117,24 +118,30 @@ export default function WeekCalendar() {
                 isToday ? 'border-stone-900' : 'border-stone-200'
               } ${isPast ? 'opacity-50' : ''}`}
             >
-              <div className="flex items-baseline justify-between md:block">
+              {/* The day's name opens its Day view */}
+              <Link
+                href={`/day/${iso}`}
+                className="flex items-baseline justify-between hover:underline md:block"
+              >
                 <p className="font-medium">{dayName.format(day)}</p>
                 <p className="text-xs text-stone-500">
                   {monthDay.format(day)}
                   {isToday && ' · Today'}
                 </p>
-              </div>
+              </Link>
 
               {dayPlans.length === 0 ? (
                 <p className="mt-3 text-xs text-stone-400">No outfits yet</p>
               ) : (
-                <ul className="mt-3 space-y-2">
+                // Small collages: a row on a phone, stacked in the narrow
+                // laptop columns. Tapping one opens the Day view.
+                <ul className="mt-3 flex flex-wrap gap-2 md:block md:space-y-2">
                   {dayPlans.map((plan) => (
-                    <li key={plan.id} className="rounded-lg bg-stone-100 px-2 py-1.5 text-xs">
-                      <p className="font-medium">{plan.label ?? 'Outfit'}</p>
-                      <p className="text-stone-500">
-                        {plan.item_ids.length} {plan.item_ids.length === 1 ? 'item' : 'items'}
-                      </p>
+                    <li key={plan.id} className="w-20 md:w-auto">
+                      <Link href={`/day/${iso}#${plan.id}`} className="block rounded-lg bg-stone-100 p-1 hover:bg-stone-200">
+                        <Collage plan={plan} className="rounded-md" />
+                        <p className="mt-1 truncate px-0.5 text-xs font-medium">{plan.label ?? 'Outfit'}</p>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -145,7 +152,7 @@ export default function WeekCalendar() {
                   href={`/plan?date=${iso}`}
                   className="mt-3 block rounded-lg border border-dashed border-stone-300 py-1.5 text-center text-xs font-medium text-stone-600 hover:border-stone-900 hover:text-stone-900"
                 >
-                  + Plan outfit
+                  + Plan Outfit
                 </Link>
               )}
             </li>

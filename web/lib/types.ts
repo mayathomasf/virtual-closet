@@ -51,3 +51,6 @@ export type Plan = {
   layout: Record<string, LayoutSpot> // keyed by item id
   created_at: string
 }
+
+// A plan plus its clothes (with photo links), as GET /api/plans returns it.
+export type PlanWithItems = Plan & { items: ItemWithUrl[] }
