@@ -9,6 +9,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { addDays, defaultWeekStart, toISODate } from '@/lib/dates'
 import type { PlanWithItems } from '@/lib/types'
 import Collage from '@/components/Collage'
+import { describeWeather, useWeather } from '@/lib/weather'
 
 // true in the browser, false while the server pre-renders the page.
 // The server doesn't know the user's timezone, so the calendar only draws
@@ -29,6 +30,7 @@ export default function WeekCalendar() {
   const [weekOffset, setWeekOffset] = useState(0) // 0 = default week, 1 = the one after…
   const [plans, setPlans] = useState<PlanWithItems[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const weather = useWeather() // null until it loads (or if it can't)
 
   const weekStart = isBrowser ? addDays(defaultWeekStart(), weekOffset * 7) : null
   const from = weekStart ? toISODate(weekStart) : null
@@ -98,6 +100,13 @@ export default function WeekCalendar() {
         </div>
       </div>
 
+      {weather && (
+        <p className="mt-1 text-xs text-stone-500">
+          Weather for {weather.place} ({weather.unit})
+          {weather.usingFallback && ' · allow location access to see your own'}
+        </p>
+      )}
+
       {status === 'error' && (
         <p role="alert" className="mt-4 text-sm text-red-700">
           Couldn&apos;t load your plans. Try refreshing the page.
@@ -110,6 +119,7 @@ export default function WeekCalendar() {
           const dayPlans = plans.filter((plan) => plan.date === iso)
           const isToday = iso === todayISO
           const isPast = iso < todayISO
+          const forecast = weather?.days[iso]
 
           return (
             <li
@@ -129,6 +139,16 @@ export default function WeekCalendar() {
                   {isToday && ' · Today'}
                 </p>
               </Link>
+
+              {forecast && (
+                <p
+                  className="mt-1 text-xs text-stone-600"
+                  title={`${describeWeather(forecast.code).text}, high ${forecast.high}${weather.unit}, low ${forecast.low}${weather.unit}`}
+                >
+                  <span aria-hidden>{describeWeather(forecast.code).icon}</span> {forecast.high}° /{' '}
+                  <span className="text-stone-400">{forecast.low}°</span>
+                </p>
+              )}
 
               {dayPlans.length === 0 ? (
                 <p className="mt-3 text-xs text-stone-400">No outfits yet</p>

@@ -6,8 +6,10 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import Collage from '@/components/Collage'
+import WeatherLine from '@/components/WeatherLine'
 import { addDays, toISODate } from '@/lib/dates'
 import { categoryLabel, type PlanWithItems } from '@/lib/types'
+
 
 // A fixed locale, so the server and the browser write the date the same way.
 // The Date is built from the date's own numbers, so timezones don't matter.
@@ -101,6 +103,9 @@ export default function DayView({ date }: { date: string }) {
           + Plan Outfit
         </Link>
       </div>
+
+      {/* Forecasts only reach about two weeks ahead, so far-off days show nothing */}
+      <WeatherLine date={date} className="mt-3" />
 
       {status === 'error' && (
         <p role="alert" className="mt-6 text-sm text-red-700">

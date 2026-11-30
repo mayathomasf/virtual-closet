@@ -6,6 +6,7 @@
 // label using POST /api/plans.
 
 import Link from 'next/link'
+import WeatherLine from '@/components/WeatherLine'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import {
@@ -287,7 +288,11 @@ export default function OutfitPlanner({
       {/* Left on a laptop, top on a phone: the collage and its controls */}
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">{editId ? 'Edit Outfit' : 'Plan Outfit'}</h2>
+          <div>
+            <h2 className="text-lg font-semibold">{editId ? 'Edit Outfit' : 'Plan Outfit'}</h2>
+            {/* The forecast for the chosen date, so you can dress for it */}
+            {date && <WeatherLine date={date} className="mt-0.5" />}
+          </div>
           <Link
             href={editId ? `/day/${date}` : '/'}
             onClick={(e) => {
