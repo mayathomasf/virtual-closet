@@ -1,58 +1,109 @@
 'use client'
 
-// The Add Item screen (Screen 5). Step 7 adds background removal here,
-// with the Before/After toggle from the sketch.
+// The Add Item screen (Screen 5). After you pick a photo, the background is
+// removed in the browser, and the Before/After toggle from the sketch lets you
+// save either version. The original can always be saved, so a slow or bad
+// cutout never blocks adding an item.
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { removePhotoBackground } from '@/lib/backgroundRemoval'
 import { shrinkImage } from '@/lib/images'
 import { CATEGORIES, categoryLabel, type Category } from '@/lib/types'
 
 const inputClass =
   'mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 outline-none focus:border-stone-900'
 
+// A photo ready to upload, plus a temporary URL for showing it on the page
+type Photo = { blob: Blob; url: string }
+
+type Cutout =
+  | { state: 'none' }
+  | { state: 'working'; downloadPercent: number | null }
+  | { state: 'done'; photo: Photo }
+  | { state: 'failed' }
+
+function toPhoto(blob: Blob): Photo {
+  return { blob, url: URL.createObjectURL(blob) }
+}
+
+// Shows transparent areas of the cutout as a light checkerboard
+const checkerboard = {
+  backgroundImage:
+    'repeating-conic-gradient(#e7e5e4 0% 25%, #fafaf9 0% 50%)',
+  backgroundSize: '24px 24px',
+}
+
 export default function AddItemForm() {
   const router = useRouter()
-  const [photo, setPhoto] = useState<Blob | null>(null) // the shrunk photo that gets uploaded
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [original, setOriginal] = useState<Photo | null>(null)
+  const [cutout, setCutout] = useState<Cutout>({ state: 'none' })
+  const [version, setVersion] = useState<'before' | 'after'>('after')
   const [category, setCategory] = useState<Category | ''>('')
   const [name, setName] = useState('')
   const [status, setStatus] = useState<'idle' | 'processing' | 'saving'>('idle')
   const [error, setError] = useState<string | null>(null)
 
-  // Free the preview's memory when it's replaced or you leave the page.
-  useEffect(() => {
-    if (!previewUrl) return
-    return () => URL.revokeObjectURL(previewUrl)
-  }, [previewUrl])
+  // Counts photo picks, so a slow cutout of an old photo is ignored
+  // if you've picked a new one in the meantime.
+  const pickCount = useRef(0)
+
+  // Free each preview's memory when it's replaced or you leave the page.
+  const originalUrl = original?.url
+  const cutoutUrl = cutout.state === 'done' ? cutout.photo.url : undefined
+  useEffect(() => () => { if (originalUrl) URL.revokeObjectURL(originalUrl) }, [originalUrl])
+  useEffect(() => () => { if (cutoutUrl) URL.revokeObjectURL(cutoutUrl) }, [cutoutUrl])
 
   async function handleFile(file: File | undefined) {
     if (!file) return
+    const pick = ++pickCount.current
     setError(null)
+    setOriginal(null)
+    setCutout({ state: 'none' })
     setStatus('processing')
+
+    let small: Blob
     try {
-      const small = await shrinkImage(file)
-      setPhoto(small)
-      setPreviewUrl(URL.createObjectURL(small))
+      small = await shrinkImage(file)
     } catch {
-      setPhoto(null)
-      setPreviewUrl(null)
       setError("Couldn't open that photo. Try a JPG or PNG (iPhone HEIC photos may not open on a computer).")
-    } finally {
       setStatus('idle')
+      return
+    }
+    if (pick !== pickCount.current) return
+    setOriginal(toPhoto(small))
+    setStatus('idle')
+
+    // Now remove the background. The form stays usable while this runs.
+    setVersion('after')
+    setCutout({ state: 'working', downloadPercent: null })
+    try {
+      const result = await removePhotoBackground(small, (percent) => {
+        if (pick === pickCount.current) setCutout({ state: 'working', downloadPercent: percent })
+      })
+      if (pick !== pickCount.current) return
+      setCutout({ state: 'done', photo: toPhoto(result) })
+    } catch (e) {
+      console.error('Background removal failed:', e)
+      if (pick !== pickCount.current) return
+      setCutout({ state: 'failed' })
+      setVersion('before')
     }
   }
 
+  // What gets saved: the cutout if it's ready and chosen, otherwise the original
+  const chosen = version === 'after' && cutout.state === 'done' ? cutout.photo : original
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!photo) return setError('Choose a photo first.')
+    if (!chosen) return setError('Choose a photo first.')
     if (!category) return setError('Pick a category.')
 
     setError(null)
     setStatus('saving')
 
     const body = new FormData()
-    body.append('image', photo, 'item.jpg')
+    body.append('image', chosen.blob, chosen.blob.type === 'image/png' ? 'item.png' : 'item.jpg')
     body.append('category', category)
     if (name.trim()) body.append('name', name.trim())
 
@@ -74,6 +125,22 @@ export default function AddItemForm() {
   }
 
   const busy = status !== 'idle'
+  const showingCutout = version === 'after' && cutout.state === 'done'
+
+  let afterNote: string | null = null
+  if (version === 'after' && cutout.state === 'working') {
+    afterNote =
+      cutout.downloadPercent !== null && cutout.downloadPercent < 100
+        ? `Downloading the background remover… ${cutout.downloadPercent}% (only the first time)`
+        : 'Removing background…'
+  } else if (cutout.state === 'failed') {
+    afterNote = "Couldn't remove the background. You can still save the original photo."
+  }
+
+  const toggleClass = (active: boolean) =>
+    `flex-1 rounded-md py-1.5 text-sm font-medium ${
+      active ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600'
+    } disabled:opacity-50`
 
   return (
     <form
@@ -93,16 +160,53 @@ export default function AddItemForm() {
         />
       </label>
 
-      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-stone-100">
+      {original && (
+        <div className="flex rounded-lg bg-stone-100 p-1" role="group" aria-label="Photo version">
+          <button
+            type="button"
+            onClick={() => setVersion('before')}
+            aria-pressed={version === 'before'}
+            className={toggleClass(version === 'before')}
+          >
+            Before
+          </button>
+          <button
+            type="button"
+            onClick={() => setVersion('after')}
+            disabled={cutout.state === 'failed'}
+            aria-pressed={version === 'after'}
+            className={toggleClass(version === 'after')}
+          >
+            After
+          </button>
+        </div>
+      )}
+
+      <div
+        className="relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-stone-100"
+        style={showingCutout ? checkerboard : undefined}
+      >
         {status === 'processing' ? (
           <p className="text-sm text-stone-500">Preparing photo…</p>
-        ) : previewUrl ? (
+        ) : chosen ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={previewUrl} alt="Preview of the item" className="h-full w-full object-contain" />
+          <img
+            src={chosen.url}
+            alt={showingCutout ? 'The item with its background removed' : 'Preview of the item'}
+            className={`h-full w-full object-contain ${
+              version === 'after' && cutout.state === 'working' ? 'opacity-40' : ''
+            }`}
+          />
         ) : (
           <p className="text-sm text-stone-400">Your photo will show here</p>
         )}
+        {afterNote && version === 'after' && cutout.state === 'working' && (
+          <p className="absolute inset-x-4 text-center text-sm font-medium text-stone-700">
+            {afterNote}
+          </p>
+        )}
       </div>
+      {cutout.state === 'failed' && <p className="text-sm text-stone-500">{afterNote}</p>}
 
       <label className="block">
         <span className="text-sm font-medium">Category</span>
@@ -144,10 +248,14 @@ export default function AddItemForm() {
 
       <button
         type="submit"
-        disabled={busy || !photo}
+        disabled={busy || !chosen}
         className="w-full rounded-lg bg-stone-900 py-2 font-medium text-white disabled:opacity-50"
       >
-        {status === 'saving' ? 'Saving…' : 'Save to closet'}
+        {status === 'saving'
+          ? 'Saving…'
+          : version === 'after' && cutout.state === 'working'
+            ? 'Save original now'
+            : 'Save to closet'}
       </button>
     </form>
   )
