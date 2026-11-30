@@ -1,17 +1,44 @@
 @import "tailwindcss";
 
-/* App-wide look. For buttons, inputs, cards and text styles, see lib/ui.ts. */
+/* App-wide look: colours, fonts and the page background.
+   For buttons, inputs, cards and text styles, see lib/ui.ts. */
 
 @theme inline {
-  /* The Geist font loaded in app/layout.tsx; Tailwind uses font-sans by default */
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* ---- Fonts (loaded in app/layout.tsx) ----
+     font-sans    body text (Tailwind's default)
+     font-display headings: elegant serif, often in spaced-out capitals
+     font-script  the "Armoire" logo */
+  --font-sans: var(--font-lora), Georgia, serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-script: var(--font-pinyon), cursive;
 }
 
-/* The app has a light design only (no dark mode yet), so the page behind
-   everything matches the grey used on every screen, even when a phone
-   "bounces" past the top or bottom of the page. */
+@theme {
+  /* ---- Colours: vintage coquette ----
+     Use them like any Tailwind colour: bg-blush, text-cocoa, border-petal/60 … */
+  --color-cream: #fbf5ee; /* page background */
+  --color-lace: #fffcf8; /* cards and boxes */
+  --color-blush: #f7e3e6; /* soft pink fills */
+  --color-petal: #ecc7ce; /* pink borders and lines */
+  --color-rose: #c98b99; /* dusty rose accents */
+  --color-rosewood: #a35d6e; /* buttons, highlights, links */
+  --color-lavender: #dcd0ea; /* a touch of purple */
+  --color-cocoa: #4b2e2b; /* main text (chocolate brown instead of black) */
+  --color-mocha: #7d5c55; /* secondary text */
+  --color-latte: #b39b93; /* faint text and placeholders */
+}
+
+/* The page behind everything: cream with tiny pink dots, like vintage
+   wallpaper. The app has a light design only (no dark mode). */
 body {
-  background: var(--color-stone-100);
-  color: var(--color-stone-900);
+  background-color: var(--color-cream);
+  background-image: radial-gradient(var(--color-petal) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  color: var(--color-cocoa);
+}
+
+/* Text selection in the palette's pink */
+::selection {
+  background: var(--color-blush);
+  color: var(--color-cocoa);
 }

@@ -17,10 +17,11 @@ export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
   )
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-100 px-4 text-stone-900">
+    <main className="flex min-h-screen items-center justify-center px-4 text-cocoa">
       <div className={`w-full max-w-sm p-8 ${ui.card}`}>
-        <h1 className="text-center text-2xl font-semibold">Virtual Closet</h1>
-        <p className="mt-1 text-center text-stone-500">
+        <p className="text-center text-2xl" aria-hidden>🎀</p>
+        <h1 className={`mt-1 text-center text-6xl leading-tight ${ui.logo}`}>Armoire</h1>
+        <p className={`mt-3 text-center ${ui.pageTitle} text-base text-mocha`}>
           {isLogin ? 'Log in' : 'Create an account'}
         </p>
 

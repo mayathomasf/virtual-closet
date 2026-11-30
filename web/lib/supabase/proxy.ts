@@ -13,8 +13,8 @@ function setupError(message: string) {
   console.error(`[proxy] Setup problem: ${message}`)
   const body =
     process.env.NODE_ENV === 'development'
-      ? `Virtual Closet setup problem:\n\n${message}`
-      : "Virtual Closet isn't available right now. Please try again in a few minutes."
+      ? `Armoire setup problem:\n\n${message}`
+      : "Armoire isn't available right now. Please try again in a few minutes."
   return new NextResponse(body, {
     status: 500,
     headers: { 'content-type': 'text/plain; charset=utf-8' },

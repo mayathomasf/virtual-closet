@@ -84,7 +84,7 @@ export default function EditItemForm({ item }: { item: ItemWithUrl }) {
         </Link>
       </div>
 
-      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-stone-100">
+      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-blush/50">
         {item.url && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={item.url} alt={item.name ?? categoryLabel(item.category)} className="h-full w-full object-contain" />
