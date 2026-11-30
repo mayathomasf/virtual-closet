@@ -26,6 +26,8 @@ export type Item = {
   id: string
   category: Category
   name: string | null
+  brand: string | null
+  size: string | null
   image_path: string
   created_at: string
 }

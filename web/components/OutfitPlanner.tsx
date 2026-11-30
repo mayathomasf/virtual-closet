@@ -70,6 +70,7 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [date, setDate] = useState(initialDate)
   const [label, setLabel] = useState('')
+  const [search, setSearch] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -106,9 +107,14 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
 
   const itemsById = new Map(items.map((item) => [item.id, item]))
   const pickedIds = Object.keys(layout)
+  // Search: keep items whose name or brand contains what you typed (any capitals)
+  const query = search.trim().toLowerCase()
+  const matches = (item: ItemWithUrl) =>
+    !query || [item.name, item.brand].some((text) => text?.toLowerCase().includes(query))
+
   const rows = CATEGORIES.map((category) => ({
     category,
-    items: items.filter((item) => item.category === category),
+    items: items.filter((item) => item.category === category && matches(item)),
   })).filter((row) => row.items.length > 0)
 
   // Tap a piece in a row: add it to the collage, or take it out again.
@@ -248,7 +254,21 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
     <section className="mx-auto mt-8 grid max-w-5xl gap-6 md:grid-cols-[minmax(0,24rem)_1fr]">
       {/* Left on a laptop, top on a phone: the collage and its controls */}
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold">Plan an outfit</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">Plan Outfit</h2>
+          <Link
+            href="/"
+            onClick={(e) => {
+              // Don't throw away an outfit in progress without asking
+              if (pickedIds.length > 0 && !window.confirm('Leave without saving this outfit?')) {
+                e.preventDefault()
+              }
+            }}
+            className={smallButton}
+          >
+            Cancel
+          </Link>
+        </div>
 
         <div
           ref={canvasRef}
@@ -337,25 +357,39 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
               </div>
               <p className="text-xs text-stone-500">Drag the ⤡ corner to resize.</p>
             </div>
-          ) : (
+          ) : pickedIds.length > 0 ? (
             <p className="text-sm text-stone-500">
-              {pickedIds.length === 0
-                ? 'Your outfit is empty.'
-                : 'Drag pieces to move them. Tap one to resize it or change its layer.'}
+              Drag pieces to move them. Tap one to resize it or change its layer.
             </p>
-          )}
+          ) : null}
         </div>
       </div>
 
       {/* Right on a laptop, below on a phone: the clothes and the save form */}
       <div className="min-w-0 space-y-5">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by name or brand"
+          aria-label="Search your closet by name or brand"
+          className={inputClass}
+        />
+
         <div className={`space-y-4 ${loadStatus === 'loading' ? 'animate-pulse opacity-60' : ''}`}>
           {loadStatus === 'loading' && <div className="h-28 rounded-xl bg-stone-200" />}
+          {loadStatus === 'ready' && rows.length === 0 && (
+            <p className="text-sm text-stone-500">Nothing in your closet matches “{search.trim()}”.</p>
+          )}
           {rows.map((row) => (
             <div key={row.category}>
-              <h3 className="text-sm font-medium">{categoryLabel(row.category)}</h3>
-              {/* A row you can swipe sideways through */}
-              <ul className="mt-2 flex snap-x gap-2 overflow-x-auto pb-2">
+              <h3 className="text-sm font-medium">
+                {categoryLabel(row.category)}{' '}
+                <span className="font-normal text-stone-400">{row.items.length}</span>
+              </h3>
+              {/* A row you swipe sideways through (or scroll sideways on a
+                  laptop). Items never shrink, so a long row runs off the edge. */}
+              <ul className="mt-2 flex snap-x gap-2 overflow-x-auto overscroll-x-contain pb-2">
                 {row.items.map((item) => {
                   const inOutfit = Boolean(layout[item.id])
                   const name = item.name ?? categoryLabel(item.category)
@@ -390,10 +424,6 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
 
         <div className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
           <label className="block">
-            <span className="text-sm font-medium">Date</span>
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className={inputClass} />
-          </label>
-          <label className="block">
             <span className="text-sm font-medium">
               Label <span className="font-normal text-stone-400">(optional)</span>
             </span>
@@ -404,6 +434,10 @@ export default function OutfitPlanner({ initialDate }: { initialDate: string }) 
               placeholder="e.g. class, dinner, gym"
               className={inputClass}
             />
+          </label>
+          <label className="block">
+            <span className="text-sm font-medium">Date</span>
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className={inputClass} />
           </label>
 
           {error && (

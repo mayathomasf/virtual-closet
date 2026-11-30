@@ -41,6 +41,8 @@ export default function AddItemForm() {
   const [version, setVersion] = useState<'before' | 'after'>('after')
   const [category, setCategory] = useState<Category | ''>('')
   const [name, setName] = useState('')
+  const [brand, setBrand] = useState('')
+  const [size, setSize] = useState('')
   const [status, setStatus] = useState<'idle' | 'processing' | 'saving'>('idle')
   const [error, setError] = useState<string | null>(null)
 
@@ -106,6 +108,8 @@ export default function AddItemForm() {
     body.append('image', chosen.blob, chosen.blob.type === 'image/png' ? 'item.png' : 'item.jpg')
     body.append('category', category)
     if (name.trim()) body.append('name', name.trim())
+    if (brand.trim()) body.append('brand', brand.trim())
+    if (size.trim()) body.append('size', size.trim())
 
     try {
       const res = await fetch('/api/items', { method: 'POST', body })
@@ -239,6 +243,33 @@ export default function AddItemForm() {
           className={inputClass}
         />
       </label>
+
+      <div className="grid grid-cols-[2fr_1fr] gap-3">
+        <label className="block">
+          <span className="text-sm font-medium">
+            Brand <span className="font-normal text-stone-400">(optional)</span>
+          </span>
+          <input
+            value={brand}
+            onChange={(e) => setBrand(e.target.value)}
+            maxLength={50}
+            placeholder="e.g. Zara"
+            className={inputClass}
+          />
+        </label>
+        <label className="block">
+          <span className="text-sm font-medium">
+            Size <span className="font-normal text-stone-400">(optional)</span>
+          </span>
+          <input
+            value={size}
+            onChange={(e) => setSize(e.target.value)}
+            maxLength={20}
+            placeholder="e.g. M"
+            className={inputClass}
+          />
+        </label>
+      </div>
 
       {error && (
         <p role="alert" className="text-sm text-red-700">

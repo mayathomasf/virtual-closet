@@ -29,6 +29,8 @@ create table if not exists public.items (
   category    text not null check (category in
                 ('tops', 'bottoms', 'dresses', 'outerwear', 'shoes', 'accessories', 'other')),
   name        text check (char_length(name) between 1 and 100),  -- optional
+  brand       text,            -- optional, e.g. 'Zara' (length check below)
+  size        text,            -- optional, e.g. 'M', '8', '32x30' (length check below)
   image_path  text not null,   -- where the photo lives: closet/<user_id>/<file>
   created_at  timestamptz not null default now()
 );
@@ -37,12 +39,23 @@ create table if not exists public.items (
 -- and make name optional (the Add Item screen has no name field).
 alter table public.items
   drop column if exists color,
-  drop column if exists brand,
   drop column if exists season,
   drop column if exists tags;
 alter table public.items alter column name drop not null;
 delete from public.items where image_path is null;   -- photo-less test rows only
 alter table public.items alter column image_path set not null;
+
+-- Upgrade: brand and size were added later (both optional). The length checks
+-- are dropped and re-added so running this file again never fails.
+alter table public.items
+  add column if not exists brand text,
+  add column if not exists size  text;
+alter table public.items
+  drop constraint if exists items_brand_length,
+  drop constraint if exists items_size_length;
+alter table public.items
+  add constraint items_brand_length check (char_length(brand) between 1 and 50),
+  add constraint items_size_length  check (char_length(size)  between 1 and 20);
 
 -- Speeds up "show me my tops"
 create index if not exists items_user_category_idx on public.items (user_id, category);

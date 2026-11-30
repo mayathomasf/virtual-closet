@@ -112,7 +112,14 @@ export default function ClosetGrid({ initialCategory }: { initialCategory: Tab }
                   <img src={item.url} alt={label} loading="lazy" className="h-full w-full object-contain" />
                 )}
               </div>
-              <p className="truncate px-2 py-1.5 text-xs text-stone-600">{label}</p>
+              <div className="px-2 py-1.5 text-xs">
+                <p className="truncate text-stone-600">{label}</p>
+                {(item.brand || item.size) && (
+                  <p className="truncate text-stone-400">
+                    {[item.brand, item.size && `Size ${item.size}`].filter(Boolean).join(' · ')}
+                  </p>
+                )}
+              </div>
             </li>
           )
         })}

@@ -9,7 +9,14 @@ const EXTENSIONS: Record<string, string> = {
   'image/png': 'png',
   'image/webp': 'webp',
 }
-const ITEM_COLUMNS = 'id, category, name, image_path, created_at'
+const ITEM_COLUMNS = 'id, category, name, brand, size, image_path, created_at'
+
+// Optional text fields and their longest allowed length (same as schema.sql)
+const TEXT_FIELDS = [
+  ['name', 100],
+  ['brand', 50],
+  ['size', 20],
+] as const
 
 // GET /api/items              -> all of the user's items, newest first
 // GET /api/items?category=tops -> just one category
@@ -45,7 +52,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ items })
 }
 
-// POST /api/items  (form data: image, category, optional name)
+// POST /api/items  (form data: image, category, optional name, brand, size)
 // Saves the photo to the "closet" bucket, then adds a row to the items table.
 export async function POST(request: NextRequest) {
   const supabase = await createClient()
@@ -64,7 +71,11 @@ export async function POST(request: NextRequest) {
 
   const image = form.get('image')
   const category = String(form.get('category') ?? '')
-  const name = String(form.get('name') ?? '').trim() || null
+  // Blank optional fields are saved as null (empty)
+  const text = (field: string) => String(form.get(field) ?? '').trim() || null
+  const name = text('name')
+  const brand = text('brand')
+  const size = text('size')
 
   if (image === null || typeof image === 'string') {
     return NextResponse.json({ error: 'Missing the photo' }, { status: 400 })
@@ -79,8 +90,10 @@ export async function POST(request: NextRequest) {
   if (!isCategory(category)) {
     return NextResponse.json({ error: 'Pick a category' }, { status: 400 })
   }
-  if (name && name.length > 100) {
-    return NextResponse.json({ error: 'Keep the name under 100 characters' }, { status: 400 })
+  for (const [field, max] of TEXT_FIELDS) {
+    if ((text(field)?.length ?? 0) > max) {
+      return NextResponse.json({ error: `Keep the ${field} under ${max} characters` }, { status: 400 })
+    }
   }
 
   // The photo goes in a folder named after the user: closet/<user id>/<item id>.jpg
@@ -97,7 +110,7 @@ export async function POST(request: NextRequest) {
 
   const { data: item, error } = await supabase
     .from('items')
-    .insert({ id, category, name, image_path: imagePath })
+    .insert({ id, category, name, brand, size, image_path: imagePath })
     .select(ITEM_COLUMNS)
     .single()
 
