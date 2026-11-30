@@ -7,12 +7,9 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import ItemFields, { emptyItemFields } from '@/components/ItemFields'
 import { removePhotoBackground } from '@/lib/backgroundRemoval'
 import { shrinkImage } from '@/lib/images'
-import { CATEGORIES, categoryLabel, type Category } from '@/lib/types'
-
-const inputClass =
-  'mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 outline-none focus:border-stone-900'
 
 // A photo ready to upload, plus a temporary URL for showing it on the page
 type Photo = { blob: Blob; url: string }
@@ -39,10 +36,7 @@ export default function AddItemForm() {
   const [original, setOriginal] = useState<Photo | null>(null)
   const [cutout, setCutout] = useState<Cutout>({ state: 'none' })
   const [version, setVersion] = useState<'before' | 'after'>('after')
-  const [category, setCategory] = useState<Category | ''>('')
-  const [name, setName] = useState('')
-  const [brand, setBrand] = useState('')
-  const [size, setSize] = useState('')
+  const [fields, setFields] = useState(emptyItemFields) // category, name, brand, size
   const [status, setStatus] = useState<'idle' | 'processing' | 'saving'>('idle')
   const [error, setError] = useState<string | null>(null)
 
@@ -99,17 +93,17 @@ export default function AddItemForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!chosen) return setError('Choose a photo first.')
-    if (!category) return setError('Pick a category.')
+    if (!fields.category) return setError('Pick a category.')
 
     setError(null)
     setStatus('saving')
 
     const body = new FormData()
     body.append('image', chosen.blob, chosen.blob.type === 'image/png' ? 'item.png' : 'item.jpg')
-    body.append('category', category)
-    if (name.trim()) body.append('name', name.trim())
-    if (brand.trim()) body.append('brand', brand.trim())
-    if (size.trim()) body.append('size', size.trim())
+    body.append('category', fields.category)
+    body.append('name', fields.name)
+    body.append('brand', fields.brand)
+    body.append('size', fields.size)
 
     try {
       const res = await fetch('/api/items', { method: 'POST', body })
@@ -121,7 +115,7 @@ export default function AddItemForm() {
       if (!res.ok) throw new Error(result.error ?? `Saving failed (${res.status})`)
 
       // Back to the closet, on the tab for what you just added
-      router.push(`/closet?category=${category}`)
+      router.push(`/closet?category=${fields.category}`)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Saving failed.')
       setStatus('idle')
@@ -212,64 +206,7 @@ export default function AddItemForm() {
       </div>
       {cutout.state === 'failed' && <p className="text-sm text-stone-500">{afterNote}</p>}
 
-      <label className="block">
-        <span className="text-sm font-medium">Category</span>
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value as Category | '')}
-          required
-          className={inputClass}
-        >
-          <option value="" disabled>
-            Choose one…
-          </option>
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {categoryLabel(c)}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="block">
-        <span className="text-sm font-medium">
-          Name <span className="font-normal text-stone-400">(optional)</span>
-        </span>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={100}
-          placeholder="e.g. White linen shirt"
-          className={inputClass}
-        />
-      </label>
-
-      <div className="grid grid-cols-[2fr_1fr] gap-3">
-        <label className="block">
-          <span className="text-sm font-medium">
-            Brand <span className="font-normal text-stone-400">(optional)</span>
-          </span>
-          <input
-            value={brand}
-            onChange={(e) => setBrand(e.target.value)}
-            maxLength={50}
-            placeholder="e.g. Zara"
-            className={inputClass}
-          />
-        </label>
-        <label className="block">
-          <span className="text-sm font-medium">
-            Size <span className="font-normal text-stone-400">(optional)</span>
-          </span>
-          <input
-            value={size}
-            onChange={(e) => setSize(e.target.value)}
-            maxLength={20}
-            placeholder="e.g. M"
-            className={inputClass}
-          />
-        </label>
-      </div>
+      <ItemFields values={fields} onChange={setFields} />
 
       {error && (
         <p role="alert" className="text-sm text-red-700">

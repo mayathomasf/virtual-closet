@@ -104,22 +104,28 @@ export default function ClosetGrid({ initialCategory }: { initialCategory: Tab }
         {items.map((item) => {
           const label = item.name ?? categoryLabel(item.category)
           return (
-            <li key={item.id} className="overflow-hidden rounded-xl border border-stone-200 bg-white">
-              <div className="aspect-square bg-stone-50">
-                {item.url && (
-                  // A plain <img> is fine here: the photos are already small
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.url} alt={label} loading="lazy" className="h-full w-full object-contain" />
-                )}
-              </div>
-              <div className="px-2 py-1.5 text-xs">
-                <p className="truncate text-stone-600">{label}</p>
-                {(item.brand || item.size) && (
-                  <p className="truncate text-stone-400">
-                    {[item.brand, item.size && `Size ${item.size}`].filter(Boolean).join(' · ')}
-                  </p>
-                )}
-              </div>
+            <li key={item.id}>
+              {/* Tap an item to edit or delete it */}
+              <Link
+                href={`/closet/${item.id}`}
+                className="block overflow-hidden rounded-xl border border-stone-200 bg-white hover:border-stone-400"
+              >
+                <div className="aspect-square bg-stone-50">
+                  {item.url && (
+                    // A plain <img> is fine here: the photos are already small
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.url} alt={label} loading="lazy" className="h-full w-full object-contain" />
+                  )}
+                </div>
+                <div className="px-2 py-1.5 text-xs">
+                  <p className="truncate text-stone-600">{label}</p>
+                  {(item.brand || item.size) && (
+                    <p className="truncate text-stone-400">
+                      {[item.brand, item.size && `Size ${item.size}`].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
+                </div>
+              </Link>
             </li>
           )
         })}

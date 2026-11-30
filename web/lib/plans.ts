@@ -1,13 +1,13 @@
 // Server-side helpers shared by the /api/plans routes.
 
 import type { createClient } from '@/lib/supabase/server'
+import { ITEM_COLUMNS } from '@/lib/items'
 import { addImageUrls } from '@/lib/storage'
 import type { Item, LayoutSpot, Plan, PlanWithItems } from '@/lib/types'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
 export const PLAN_COLUMNS = 'id, date, label, item_ids, layout, created_at'
-const ITEM_COLUMNS = 'id, category, name, brand, size, image_path, created_at'
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATE = /^\d{4}-\d{2}-\d{2}$/
